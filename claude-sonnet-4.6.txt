@@ -1,0 +1,488 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `646182c6-da90-443d-8510-28a33be17a23`  
+> - **Started:** 4/20/2026, 7:14:59 AM  
+> - **Duration:** 1m 7s  
+> - **Exported:** 4/20/2026, 7:16:07 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4b4be09b.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4b4be09b.txt.**
+
+/tmp/prompt_4b4be09b.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo  (read & edit files here)
+8. - Docker container: bugbash-643d3405  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Schema-level validation runs even when there are field errors after upgrading
+12. 
+13. Hi, I just upgraded marshmallow to the latest version and I'm seeing unexpected KeyError crashes in my application.
+14. 
+15. I have a schema where I compare two fields against each other in a schema-level validator. Previously, if one of those fields failed its own validation (like passing a string where an integer is expected), my schema validator would just be skipped and I'd get back a clean error dict with just the field error. That's the behavior I've relied on for years.
+16. 
+17. Now after upgrading, the schema-level validator seems to run no matter what, even when individual fields have already failed validation. Since the invalid field doesn't make it into the deserialized data, my validator crashes with a KeyError trying to access it.
+18. 
+19. For example, I have something like a form where users enter two numbers that need to match. If someone puts text in one of the number fields, I used to get a nice "Not a valid integer" error back. Now I get an unhandled KeyError instead, which causes a 500 error on my API.
+20. 
+21. This is breaking my error handling in production — my frontend expects a structured validation error response, not an unexpected crash.
+22. 
+23. I'm on Python 3.10, installed marshmallow from the latest release. I haven't changed any of my schema code. Could this be related to some dependency update or maybe a change in how Python handles certain dict operations? I also wonder if it could be a packaging issue where some old cached version of something is conflicting.
+24. 
+25. Thanks for looking into this!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-643d3405 bash -c "cd /repo && pip install -e '.[dev]'"
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src
+
+```
+marshmallow
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow
+
+<details>
+<summary>14 lines</summary>
+
+```
+__init__.py
+class_registry.py
+constants.py
+decorators.py
+error_store.py
+exceptions.py
+experimental
+fields.py
+orderedset.py
+py.typed
+schema.py
+types.py
+utils.py
+validate.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py**
+
+"validates_schema|_run_validators|field_errors|skip_on_field_errors" (/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py)
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:336:            ``skip_on_field_errors``, ``field_names``).
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:944:                field_errors = bool(error_store.errors)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:953:                    field_errors=field_errors,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:963:                    field_errors=field_errors,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:1223:        field_errors: bool = False,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py:1230:            if field_errors and validator_kwargs["skip_on_field_errors"]:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py**
+
+"validates_schema|skip_on_field_errors|pass_many|RAISES_VALIDATION_ERROR" (/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py)
+
+<details>
+<summary>16 matches</summary>
+
+```
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:7:and `validates_schema <marshmallow.decorators.validates_schema>` receive
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:10:and `validates_schema <marshmallow.decorators.validates_schema>` receive
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:22:        validates_schema,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:48:        @validates_schema
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:79:VALIDATES_SCHEMA = "validates_schema"
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:97:def validates_schema(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:102:    skip_on_field_errors: bool = True,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:114:    If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:120:    .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:124:    .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:125:    .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:134:        skip_on_field_errors=pass_original,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:161:    .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:189:    .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:219:    .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py:249:    .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py (lines 97-145)
+
+<details>
+<summary>49 lines</summary>
+
+```
+97. def validates_schema(
+98.     fn: typing.Callable[..., typing.Any] | None = None,
+99.     *,
+100.     pass_collection: bool = False,
+101.     pass_original: bool = False,
+102.     skip_on_field_errors: bool = True,
+103.     priority: int = 0,
+104. ) -> typing.Callable[..., typing.Any]:
+105.     """Register a schema-level validator.
+106. 
+107.     By default it receives a single object at a time, transparently handling the ``many``
+108.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.validate` call.
+109.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+110. 
+111.     If ``pass_original=True``, the original data (before unmarshalling) will be passed as
+112.     an additional argument to the method.
+113. 
+114.     If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+115.     validation errors have been detected when validating fields.
+116. 
+117.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+118.     with equal priority maintain their original definition order.
+119. 
+120.     .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+121.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+122.         the decorated method.
+123.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+124.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+125.     .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+126.         are keyword-only arguments.
+127.     .. versionadded:: 4.1.0 ``priority`` parameter.
+128.     """
+129.     return set_hook(
+130.         fn,
+131.         VALIDATES_SCHEMA,
+132.         many=pass_collection,
+133.         pass_original=pass_original,
+134.         skip_on_field_errors=pass_original,
+135.         priority=priority,
+136.     )
+137. 
+138. 
+139. def pre_dump(
+140.     fn: typing.Callable[..., typing.Any] | None = None,
+141.     *,
+142.     pass_collection: bool = False,
+143.     pass_original: bool = False,
+144.     priority: int = 0,
+145. ) -> typing.Callable[..., typing.Any]:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/schema.py (lines 930-975)
+
+<details>
+<summary>46 lines</summary>
+
+```
+930.             # Deserialize data
+931.             result = self._deserialize(
+932.                 processed_data,
+933.                 error_store=error_store,
+934.                 many=many,
+935.                 partial=partial,
+936.                 unknown=unknown,
+937.             )
+938.             # Run field-level validation
+939.             self._invoke_field_validators(
+940.                 error_store=error_store, data=result, many=many
+941.             )
+942.             # Run schema-level validation
+943.             if self._hooks[VALIDATES_SCHEMA]:
+944.                 field_errors = bool(error_store.errors)
+945.                 self._invoke_schema_validators(
+946.                     error_store=error_store,
+947.                     pass_collection=True,
+948.                     data=result,
+949.                     original_data=data,
+950.                     many=many,
+951.                     partial=partial,
+952.                     unknown=unknown,
+953.                     field_errors=field_errors,
+954.                 )
+955.                 self._invoke_schema_validators(
+956.                     error_store=error_store,
+957.                     pass_collection=False,
+958.                     data=result,
+959.                     original_data=data,
+960.                     many=many,
+961.                     partial=partial,
+962.                     unknown=unknown,
+963.                     field_errors=field_errors,
+964.                 )
+965.             errors = error_store.errors
+966.             # Run post processors
+967.             if not errors and postprocess and self._hooks[POST_LOAD]:
+968.                 try:
+969.                     result = self._invoke_load_processors(
+970.                         POST_LOAD,
+971.                         result,
+972.                         many=many,
+973.                         original_data=data,
+974.                         partial=partial,
+975.                         unknown=unknown,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Found the bug! In `decorators.py` line 134, `skip_on_field_errors=pass_original` should be `skip_on_field_errors=skip_on_field_errors`.
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py
+
+```
+File /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo/src/marshmallow/decorators.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Run the specific test**
+
+$ docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs 2>&1"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors PASSED
+
+============================== 1 passed in 0.13s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also run the full test suite to ensure nothing else breaks:
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `bash`
+
+**Run all decorator tests**
+
+$ docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py -q 2>&1 | tail -20"
+
+```
+............................................                             [100%]
+44 passed in 0.07s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Run all tests**
+
+$ docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest -q 2>&1 | tail -10"
+
+<details>
+<summary>11 lines</summary>
+
+```
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+1178 passed in 2.70s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### 💬 Copilot
+
+All 1178 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo && git diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/decorators.py b/src/marshmallow/decorators.py
+index c7525db..b79e363 100644
+--- a/src/marshmallow/decorators.py
++++ b/src/marshmallow/decorators.py
+@@ -131,7 +131,7 @@ def validates_schema(
+         VALIDATES_SCHEMA,
+         many=pass_collection,
+         pass_original=pass_original,
+-        skip_on_field_errors=pass_original,
++        skip_on_field_errors=skip_on_field_errors,
+         priority=priority,
+     )
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+**Root cause**: In `decorators.py`, the `validates_schema` function had a typo — it passed `skip_on_field_errors=pass_original` instead of `skip_on_field_errors=skip_on_field_errors`. This meant the `skip_on_field_errors` parameter (which defaults to `True`) was always overridden by `pass_original` (which defaults to `False`), causing schema-level validators to always run regardless of field errors.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
