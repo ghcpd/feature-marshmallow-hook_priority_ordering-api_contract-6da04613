@@ -131,7 +131,7 @@ def validates_schema(
         VALIDATES_SCHEMA,
         many=pass_collection,
         pass_original=pass_original,
-        skip_on_field_errors=pass_original,
+        skip_on_field_errors=skip_on_field_errors,
         priority=priority,
     )
 
