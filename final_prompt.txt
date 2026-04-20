@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: marshmallow-code/marshmallow
+- Local repo: /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo  (read & edit files here)
+- Docker container: bugbash-643d3405  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Schema-level validation runs even when there are field errors after upgrading
+
+Hi, I just upgraded marshmallow to the latest version and I'm seeing unexpected KeyError crashes in my application.
+
+I have a schema where I compare two fields against each other in a schema-level validator. Previously, if one of those fields failed its own validation (like passing a string where an integer is expected), my schema validator would just be skipped and I'd get back a clean error dict with just the field error. That's the behavior I've relied on for years.
+
+Now after upgrading, the schema-level validator seems to run no matter what, even when individual fields have already failed validation. Since the invalid field doesn't make it into the deserialized data, my validator crashes with a KeyError trying to access it.
+
+For example, I have something like a form where users enter two numbers that need to match. If someone puts text in one of the number fields, I used to get a nice "Not a valid integer" error back. Now I get an unhandled KeyError instead, which causes a 500 error on my API.
+
+This is breaking my error handling in production — my frontend expects a structured validation error response, not an unexpected crash.
+
+I'm on Python 3.10, installed marshmallow from the latest release. I haven't changed any of my schema code. Could this be related to some dependency update or maybe a change in how Python handles certain dict operations? I also wonder if it could be a packaging issue where some old cached version of something is conflicting.
+
+Thanks for looking into this!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-643d3405 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-643d3405 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-sonnet-4.6_p8x1hqnu/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
