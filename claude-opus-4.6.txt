@@ -1,0 +1,456 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `d671dff8-bd51-408c-a668-8512dc76d895`  
+> - **Started:** 4/20/2026, 7:14:59 AM  
+> - **Duration:** 55s  
+> - **Exported:** 4/20/2026, 7:15:54 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4b36b0aa.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4b36b0aa.txt.**
+
+/tmp/prompt_4b36b0aa.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo  (read & edit files here)
+8. - Docker container: bugbash-b7d89745  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Schema-level validation runs even when there are field errors after upgrading
+12. 
+13. Hi, I just upgraded marshmallow to the latest version and I'm seeing unexpected KeyError crashes in my application.
+14. 
+15. I have a schema where I compare two fields against each other in a schema-level validator. Previously, if one of those fields failed its own validation (like passing a string where an integer is expected), my schema validator would just be skipped and I'd get back a clean error dict with just the field error. That's the behavior I've relied on for years.
+16. 
+17. Now after upgrading, the schema-level validator seems to run no matter what, even when individual fields have already failed validation. Since the invalid field doesn't make it into the deserialized data, my validator crashes with a KeyError trying to access it.
+18. 
+19. For example, I have something like a form where users enter two numbers that need to match. If someone puts text in one of the number fields, I used to get a nice "Not a valid integer" error back. Now I get an unhandled KeyError instead, which causes a 500 error on my API.
+20. 
+21. This is breaking my error handling in production — my frontend expects a structured validation error response, not an unexpected crash.
+22. 
+23. I'm on Python 3.10, installed marshmallow from the latest release. I haven't changed any of my schema code. Could this be related to some dependency update or maybe a change in how Python handles certain dict operations? I also wonder if it could be a packaging issue where some old cached version of something is conflicting.
+24. 
+25. Thanks for looking into this!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-b7d89745 bash -c "cd /repo && pip install -e '.[dev]'"
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-b7d89745 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-b7d89745 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src
+
+```
+marshmallow
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow
+
+<details>
+<summary>14 lines</summary>
+
+```
+__init__.py
+class_registry.py
+constants.py
+decorators.py
+error_store.py
+exceptions.py
+experimental
+fields.py
+orderedset.py
+py.typed
+schema.py
+types.py
+utils.py
+validate.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow**
+
+"validates_schema" (/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow)
+
+```
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/__init__.py
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py
+```
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow**
+
+"skip_on_field_errors" (/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow)
+
+<details>
+<summary>7 matches</summary>
+
+```
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/schema.py:336:            ``skip_on_field_errors``, ``field_names``).
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/schema.py:1230:            if field_errors and validator_kwargs["skip_on_field_errors"]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py:102:    skip_on_field_errors: bool = True,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py:114:    If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py:120:    .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py:125:    .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py:134:        skip_on_field_errors=pass_original,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py (lines 95-145)
+
+<details>
+<summary>51 lines</summary>
+
+```
+95. 
+96. 
+97. def validates_schema(
+98.     fn: typing.Callable[..., typing.Any] | None = None,
+99.     *,
+100.     pass_collection: bool = False,
+101.     pass_original: bool = False,
+102.     skip_on_field_errors: bool = True,
+103.     priority: int = 0,
+104. ) -> typing.Callable[..., typing.Any]:
+105.     """Register a schema-level validator.
+106. 
+107.     By default it receives a single object at a time, transparently handling the ``many``
+108.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.validate` call.
+109.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+110. 
+111.     If ``pass_original=True``, the original data (before unmarshalling) will be passed as
+112.     an additional argument to the method.
+113. 
+114.     If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+115.     validation errors have been detected when validating fields.
+116. 
+117.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+118.     with equal priority maintain their original definition order.
+119. 
+120.     .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+121.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+122.         the decorated method.
+123.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+124.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+125.     .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+126.         are keyword-only arguments.
+127.     .. versionadded:: 4.1.0 ``priority`` parameter.
+128.     """
+129.     return set_hook(
+130.         fn,
+131.         VALIDATES_SCHEMA,
+132.         many=pass_collection,
+133.         pass_original=pass_original,
+134.         skip_on_field_errors=pass_original,
+135.         priority=priority,
+136.     )
+137. 
+138. 
+139. def pre_dump(
+140.     fn: typing.Callable[..., typing.Any] | None = None,
+141.     *,
+142.     pass_collection: bool = False,
+143.     pass_original: bool = False,
+144.     priority: int = 0,
+145. ) -> typing.Callable[..., typing.Any]:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/schema.py (lines 1220-1250)
+
+<details>
+<summary>31 lines</summary>
+
+```
+1220.         original_data,
+1221.         many: bool,
+1222.         partial: bool | types.StrSequenceOrSet | None,
+1223.         field_errors: bool = False,
+1224.         unknown: types.UnknownOption | None,
+1225.     ):
+1226.         for attr_name, hook_many, validator_kwargs in self._hooks[VALIDATES_SCHEMA]:
+1227.             if hook_many != pass_collection:
+1228.                 continue
+1229.             validator = getattr(self, attr_name)
+1230.             if field_errors and validator_kwargs["skip_on_field_errors"]:
+1231.                 continue
+1232.             pass_original = validator_kwargs.get("pass_original", False)
+1233. 
+1234.             if many and not pass_collection:
+1235.                 for idx, (item, orig) in enumerate(
+1236.                     zip(data, original_data, strict=True)
+1237.                 ):
+1238.                     self._run_validator(
+1239.                         validator,
+1240.                         item,
+1241.                         original_data=orig,
+1242.                         error_store=error_store,
+1243.                         many=many,
+1244.                         partial=partial,
+1245.                         unknown=unknown,
+1246.                         index=idx,
+1247.                         pass_original=pass_original,
+1248.                     )
+1249.             else:
+1250.                 self._run_validator(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### 💬 Copilot
+
+Found the bug. On line 134 of `decorators.py`, `skip_on_field_errors=pass_original` is used instead of `skip_on_field_errors=skip_on_field_errors`. This causes the skip behavior to be incorrectly tied to the `pass_original` parameter.
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py
+
+```
+File /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo/src/marshmallow/decorators.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### 💬 Copilot
+
+Now let me run the test to validate:
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `bash`
+
+**Run the specific test**
+
+$ docker exec bugbash-b7d89745 bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors PASSED
+
+============================== 1 passed in 0.14s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### 💬 Copilot
+
+Test passes. Let me also run the full test suite to make sure nothing else breaks:
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-b7d89745 bash -c "cd /repo && python3 -m pytest --tb=short -q 2>&1 | tail -20"
+
+<details>
+<summary>19 lines</summary>
+
+```
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+1178 passed in 2.56s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+All 1178 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_claude-opus-4.6_pfsjnzwp/repo && git diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/decorators.py b/src/marshmallow/decorators.py
+index c7525db..b79e363 100644
+--- a/src/marshmallow/decorators.py
++++ b/src/marshmallow/decorators.py
+@@ -131,7 +131,7 @@ def validates_schema(
+         VALIDATES_SCHEMA,
+         many=pass_collection,
+         pass_original=pass_original,
+-        skip_on_field_errors=pass_original,
++        skip_on_field_errors=skip_on_field_errors,
+         priority=priority,
+     )
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### 💬 Copilot
+
+**Fix:** The `validates_schema` decorator was incorrectly passing `pass_original` as the value for `skip_on_field_errors` in the `set_hook` call. Since `pass_original` defaults to `False`, schema-level validators were never being skipped on field errors (the opposite of the documented default behavior of `skip_on_field_errors=True`). Changed it to correctly pass the `skip_on_field_errors` parameter.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
