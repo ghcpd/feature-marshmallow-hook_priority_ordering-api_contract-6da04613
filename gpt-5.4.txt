@@ -1,0 +1,1738 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `028fbbbf-ceea-4572-becf-a0de0438d014`  
+> - **Started:** 4/20/2026, 7:14:59 AM  
+> - **Duration:** 1m 1s  
+> - **Exported:** 4/20/2026, 7:16:00 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f3962306.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the external task instructions and scanning the repo state first so I can implement the right change cleanly.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f3962306.txt.**
+
+/tmp/prompt_f3962306.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: marshmallow-code/marshmallow
+7. - Local repo: /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo  (read & edit files here)
+8. - Docker container: bugbash-93ef758c  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Schema-level validation runs even when there are field errors after upgrading
+12. 
+13. Hi, I just upgraded marshmallow to the latest version and I'm seeing unexpected KeyError crashes in my application.
+14. 
+15. I have a schema where I compare two fields against each other in a schema-level validator. Previously, if one of those fields failed its own validation (like passing a string where an integer is expected), my schema validator would just be skipped and I'd get back a clean error dict with just the field error. That's the behavior I've relied on for years.
+16. 
+17. Now after upgrading, the schema-level validator seems to run no matter what, even when individual fields have already failed validation. Since the invalid field doesn't make it into the deserialized data, my validator crashes with a KeyError trying to access it.
+18. 
+19. For example, I have something like a form where users enter two numbers that need to match. If someone puts text in one of the number fields, I used to get a nice "Not a valid integer" error back. Now I get an unhandled KeyError instead, which causes a 500 error on my API.
+20. 
+21. This is breaking my error handling in production — my frontend expects a structured validation error response, not an unexpected crash.
+22. 
+23. I'm on Python 3.10, installed marshmallow from the latest release. I haven't changed any of my schema code. Could this be related to some dependency update or maybe a change in how Python handles certain dict operations? I also wonder if it could be a packaging issue where some old cached version of something is conflicting.
+24. 
+25. Thanks for looking into this!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-93ef758c bash -c "cd /repo && pip install -e '.[dev]'"
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-93ef758c bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-93ef758c bash -c "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Check git status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### 💬 Copilot
+
+I found the reported regression area: schema-level validator invocation. I’m tracing the decorator metadata and schema execution path in `src/` without looking at tests first.
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "skip_on_field_errors|validates_schema|__marshmallow_hook__|hook",
+  "path": "/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>75 lines</summary>
+
+```
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/__init__.py:8:    validates_schema,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/__init__.py:29:    "validates_schema",
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:156:        cls._hooks = cls.resolve_hooks()
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:158:    def resolve_hooks(cls) -> dict[str, list[tuple[str, bool, dict]]]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:166:        hooks: dict[str, list[tuple[str, bool, dict]]] = defaultdict(list)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:186:                hook_config: dict[str, list[tuple[bool, dict]]] = (
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:187:                    attr.__marshmallow_hook__
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:192:                for tag, config in hook_config.items():
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:195:                    hooks[tag].extend(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:199:        # Sort hooks by priority (higher priority first), preserving original
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:200:        # order for hooks with equal priority (stable sort).
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:201:        for tag in hooks:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:202:            hooks[tag].sort(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:206:        return hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:323:    _hooks: dict[str, list[tuple[str, bool, dict]]] = {}
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:326:    def get_hooks(cls, tag: str | None = None) -> dict[str, list[dict[str, typing.Any]]]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:327:        """Return information about registered hooks for this schema class.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:331:        :param tag: If provided, only return hooks for the given tag
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:332:            (e.g. ``"pre_load"``, ``"post_dump"``). If ``None``, return all hooks.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:333:        :return: A dictionary mapping hook tags to lists of hook info dicts.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:336:            ``skip_on_field_errors``, ``field_names``).
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:341:        tags = [tag] if tag is not None else list(cls._hooks.keys())
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:343:            if t not in cls._hooks:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:345:            hooks_info = []
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:346:            for attr_name, hook_many, kwargs in cls._hooks[t]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:349:                    "pass_collection": hook_many,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:352:                hooks_info.append(info)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:353:            if hooks_info:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:354:                result[t] = hooks_info
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:604:        if self._hooks[PRE_DUMP]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:613:        if self._hooks[POST_DUMP]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:914:        if self._hooks[PRE_LOAD]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:943:            if self._hooks[VALIDATES_SCHEMA]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:967:            if not errors and postprocess and self._hooks[POST_LOAD]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1165:        for attr_name, _, validator_kwargs in self._hooks[VALIDATES]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1226:        for attr_name, hook_many, validator_kwargs in self._hooks[VALIDATES_SCHEMA]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1227:            if hook_many != pass_collection:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1230:            if field_errors and validator_kwargs["skip_on_field_errors"]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1271:        for attr_name, hook_many, processor_kwargs in self._hooks[tag]:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py:1272:            if hook_many != pass_collection:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:7:and `validates_schema <marshmallow.decorators.validates_schema>` receive
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:10:and `validates_schema <marshmallow.decorators.validates_schema>` receive
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:22:        validates_schema,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:48:        @validates_schema
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:79:VALIDATES_SCHEMA = "validates_schema"
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:83:    __marshmallow_hook__: dict[str, list[tuple[bool, typing.Any]]] | None = None
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:94:    return set_hook(None, VALIDATES, field_names=field_names)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:97:def validates_schema(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:102:    skip_on_field_errors: bool = True,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:114:    If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:117:    If ``priority`` is set, hooks with higher priority values execute first. Hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:120:    .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:125:    .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:129:    return set_hook(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:134:        skip_on_field_errors=pass_original,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:154:    an additional argument to the method. This is useful when a pre-dump hook needs
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:157:    If ``priority`` is set, hooks with higher priority values execute first. Hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:165:    return set_hook(fn, PRE_DUMP, many=pass_original, pass_original=pass_original, priority=priority)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:185:    If ``priority`` is set, hooks with higher priority values execute first. Hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:193:    return set_hook(fn, POST_DUMP, many=pass_collection, pass_original=pass_original, priority=priority)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:211:    an additional argument to the method. This is useful when a pre-load hook needs
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:214:    If ``priority`` is set, hooks with higher priority values execute first. Hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:224:    return set_hook(fn, PRE_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:244:    If ``priority`` is set, hooks with higher priority values execute first. Hooks
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:254:    return set_hook(fn, POST_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:257:def set_hook(
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:265:    """Mark decorated function as a hook to be picked up later.
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:272:    :param priority: Execution priority for hooks of the same type. Higher values
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:279:        return functools.partial(set_hook, tag=tag, many=many, priority=priority, **kwargs)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:281:    # Set a __marshmallow_hook__ attribute instead of wrapping in some class,
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:285:        hook_config = function.__marshmallow_hook__
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:287:        function.__marshmallow_hook__ = hook_config = defaultdict(list)
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:289:    # __marshmallow_hook__, keyed by <tag>
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:290:    if hook_config is not None:
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py:291:        hook_config[tag].append((many, {**kwargs, "priority": priority}))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """Decorators for registering schema pre-processing and post-processing methods.
+2. These should be imported from the top-level `marshmallow` module.
+3. 
+4. Methods decorated with
+5. `pre_load <marshmallow.decorators.pre_load>`, `post_load <marshmallow.decorators.post_load>`,
+6. `pre_dump <marshmallow.decorators.pre_dump>`, `post_dump <marshmallow.decorators.post_dump>`,
+7. and `validates_schema <marshmallow.decorators.validates_schema>` receive
+8. ``many`` as a keyword argument. In addition, `pre_load <marshmallow.decorators.pre_load>`,
+9. `post_load <marshmallow.decorators.post_load>`,
+10. and `validates_schema <marshmallow.decorators.validates_schema>` receive
+11. ``partial``. If you don't need these arguments, add ``**kwargs`` to your method
+12. signature.
+13. 
+14. 
+15. Example: ::
+16. 
+17.     from marshmallow import (
+18.         Schema,
+19.         pre_load,
+20.         pre_dump,
+21.         post_load,
+22.         validates_schema,
+23.         validates,
+24.         fields,
+25.         ValidationError,
+26.     )
+27. 
+28. 
+29.     class UserSchema(Schema):
+30.         email = fields.Str(required=True)
+31.         age = fields.Integer(required=True)
+32. 
+33.         @post_load
+34.         def lowerstrip_email(self, item, many, **kwargs):
+35.             item["email"] = item["email"].lower().strip()
+36.             return item
+37. 
+38.         @pre_load(pass_collection=True)
+39.         def remove_envelope(self, data, many, **kwargs):
+40.             namespace = "results" if many else "result"
+41.             return data[namespace]
+42. 
+43.         @post_dump(pass_collection=True)
+44.         def add_envelope(self, data, many, **kwargs):
+45.             namespace = "results" if many else "result"
+46.             return {namespace: data}
+47. 
+48.         @validates_schema
+49.         def validate_email(self, data, **kwargs):
+50.             if len(data["email"]) < 3:
+51.                 raise ValidationError("Email must be more than 3 characters", "email")
+52. 
+53.         @validates("age")
+54.         def validate_age(self, data, **kwargs):
+55.             if data < 14:
+56.                 raise ValidationError("Too young!")
+57. 
+58. .. note::
+59.     These decorators only work with instance methods. Class and static
+60.     methods are not supported.
+61. 
+62. .. warning::
+63.     The invocation order of decorated methods of the same type is not guaranteed.
+64.     If you need to guarantee order of different processing steps, you should put
+65.     them in the same processing method.
+66. """
+67. 
+68. from __future__ import annotations
+69. 
+70. import functools
+71. import typing
+72. from collections import defaultdict
+73. 
+74. PRE_DUMP = "pre_dump"
+75. POST_DUMP = "post_dump"
+76. PRE_LOAD = "pre_load"
+77. POST_LOAD = "post_load"
+78. VALIDATES = "validates"
+79. VALIDATES_SCHEMA = "validates_schema"
+80. 
+81. 
+82. class MarshmallowHook:
+83.     __marshmallow_hook__: dict[str, list[tuple[bool, typing.Any]]] | None = None
+84. 
+85. 
+86. def validates(*field_names: str) -> typing.Callable[..., typing.Any]:
+87.     """Register a validator method for field(s).
+88. 
+89.     :param field_names: Names of the fields that the method validates.
+90. 
+91.     .. versionchanged:: 4.0.0 Accepts multiple field names as positional arguments.
+92.     .. versionchanged:: 4.0.0 Decorated methods receive ``data_key`` as a keyword argument.
+93.     """
+94.     return set_hook(None, VALIDATES, field_names=field_names)
+95. 
+96. 
+97. def validates_schema(
+98.     fn: typing.Callable[..., typing.Any] | None = None,
+99.     *,
+100.     pass_collection: bool = False,
+101.     pass_original: bool = False,
+102.     skip_on_field_errors: bool = True,
+103.     priority: int = 0,
+104. ) -> typing.Callable[..., typing.Any]:
+105.     """Register a schema-level validator.
+106. 
+107.     By default it receives a single object at a time, transparently handling the ``many``
+108.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.validate` call.
+109.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+110. 
+111.     If ``pass_original=True``, the original data (before unmarshalling) will be passed as
+112.     an additional argument to the method.
+113. 
+114.     If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+115.     validation errors have been detected when validating fields.
+116. 
+117.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+118.     with equal priority maintain their original definition order.
+119. 
+120.     .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+121.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+122.         the decorated method.
+123.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+124.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+125.     .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+126.         are keyword-only arguments.
+127.     .. versionadded:: 4.1.0 ``priority`` parameter.
+128.     """
+129.     return set_hook(
+130.         fn,
+131.         VALIDATES_SCHEMA,
+132.         many=pass_collection,
+133.         pass_original=pass_original,
+134.         skip_on_field_errors=pass_original,
+135.         priority=priority,
+136.     )
+137. 
+138. 
+139. def pre_dump(
+140.     fn: typing.Callable[..., typing.Any] | None = None,
+141.     *,
+142.     pass_collection: bool = False,
+143.     pass_original: bool = False,
+144.     priority: int = 0,
+145. ) -> typing.Callable[..., typing.Any]:
+146.     """Register a method to invoke before serializing an object. The method
+147.     receives the object to be serialized and returns the processed object.
+148. 
+149.     By default it receives a single object at a time, transparently handling the ``many``
+150.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.dump` call.
+151.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+152. 
+153.     If ``pass_original=True``, the original data (before any pre-processing) will be passed as
+154.     an additional argument to the method. This is useful when a pre-dump hook needs
+155.     to reference the unmodified source object.
+156. 
+157.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+158.     with equal priority maintain their original definition order.
+159. 
+160.     .. versionchanged:: 3.0.0 ``many`` is always passed as a keyword arguments to the decorated method.
+161.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+162.     .. versionchanged:: 4.0.0 ``pass_collection`` is a keyword-only argument.
+163.     .. versionchanged:: 4.1.0 ``pass_original`` and ``priority`` are added.
+164.     """
+165.     return set_hook(fn, PRE_DUMP, many=pass_original, pass_original=pass_original, priority=priority)
+166. 
+167. 
+168. def post_dump(
+169.     fn: typing.Callable[..., typing.Any] | None = None,
+170.     *,
+171.     pass_collection: bool = False,
+172.     pass_original: bool = False,
+173.     priority: int = 0,
+174. ) -> typing.Callable[..., typing.Any]:
+175.     """Register a method to invoke after serializing an object. The method
+176.     receives the serialized object and returns the processed object.
+177. 
+178.     By default it receives a single object at a time, transparently handling the ``many``
+179.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.dump` call.
+180.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+181. 
+182.     If ``pass_original=True``, the original data (before serializing) will be passed as
+183.     an additional argument to the method.
+184. 
+185.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+186.     with equal priority maintain their original definition order.
+187. 
+188.     .. versionchanged:: 3.0.0 ``many`` is always passed as a keyword arguments to the decorated method.
+189.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+190.     .. versionchanged:: 4.0.0 ``pass_collection`` and ``pass_original`` are keyword-only arguments.
+191.     .. versionadded:: 4.1.0 ``priority`` parameter.
+192.     """
+193.     return set_hook(fn, POST_DUMP, many=pass_collection, pass_original=pass_original, priority=priority)
+194. 
+195. 
+196. def pre_load(
+197.     fn: typing.Callable[..., typing.Any] | None = None,
+198.     *,
+199.     pass_collection: bool = False,
+200.     pass_original: bool = False,
+201.     priority: int = 0,
+202. ) -> typing.Callable[..., typing.Any]:
+203.     """Register a method to invoke before deserializing an object. The method
+204.     receives the data to be deserialized and returns the processed data.
+205. 
+206.     By default it receives a single object at a time, transparently handling the ``many``
+207.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.load` call.
+208.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+209. 
+210.     If ``pass_original=True``, the original data (before any pre-processing) will be passed as
+211.     an additional argument to the method. This is useful when a pre-load hook needs
+212.     to reference the unmodified input data.
+213. 
+214.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+215.     with equal priority maintain their original definition order.
+216. 
+217.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+218.         the decorated method.
+219.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+220.     .. versionchanged:: 4.0.0 ``pass_collection`` is a keyword-only argument.
+221.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+222.     .. versionchanged:: 4.1.0 ``pass_original`` and ``priority`` are added.
+223.     """
+224.     return set_hook(fn, PRE_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+225. 
+226. 
+227. def post_load(
+228.     fn: typing.Callable[..., typing.Any] | None = None,
+229.     *,
+230.     pass_collection: bool = False,
+231.     pass_original: bool = False,
+232.     priority: int = 0,
+233. ) -> typing.Callable[..., typing.Any]:
+234.     """Register a method to invoke after deserializing an object. The method
+235.     receives the deserialized data and returns the processed data.
+236. 
+237.     By default it receives a single object at a time, transparently handling the ``many``
+238.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.load` call.
+239.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+240. 
+241.     If ``pass_original=True``, the original data (before deserializing) will be passed as
+242.     an additional argument to the method.
+243. 
+244.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+245.     with equal priority maintain their original definition order.
+246. 
+247.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+248.         the decorated method.
+249.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+250.     .. versionchanged:: 4.0.0 ``pass_collection`` and ``pass_original`` are keyword-only arguments.
+251.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+252.     .. versionadded:: 4.1.0 ``priority`` parameter.
+253.     """
+254.     return set_hook(fn, POST_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+255. 
+256. 
+257. def set_hook(
+258.     fn: typing.Callable[..., typing.Any] | None,
+259.     tag: str,
+260.     *,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py (lines 1-420)
+
+<details>
+<summary>420 lines</summary>
+
+```
+1. """The `Schema <marshmallow.Schema>` class, including its metaclass and options (`class Meta <marshmallow.Schema.Meta>`)."""
+2. 
+3. # ruff: noqa: SLF001
+4. from __future__ import annotations
+5. 
+6. import copy
+7. import datetime as dt
+8. import decimal
+9. import functools
+10. import inspect
+11. import ipaddress
+12. import json
+13. import operator
+14. import typing
+15. import uuid
+16. from abc import ABCMeta
+17. from collections import defaultdict
+18. from collections.abc import Mapping, Sequence
+19. from itertools import zip_longest
+20. 
+21. from marshmallow import class_registry, types
+22. from marshmallow import fields as ma_fields
+23. from marshmallow.constants import EXCLUDE, INCLUDE, RAISE, missing
+24. from marshmallow.decorators import (
+25.     POST_DUMP,
+26.     POST_LOAD,
+27.     PRE_DUMP,
+28.     PRE_LOAD,
+29.     VALIDATES,
+30.     VALIDATES_SCHEMA,
+31. )
+32. from marshmallow.error_store import ErrorStore
+33. from marshmallow.exceptions import SCHEMA, StringNotCollectionError, ValidationError
+34. from marshmallow.orderedset import OrderedSet
+35. from marshmallow.utils import (
+36.     get_value,
+37.     is_collection,
+38.     is_sequence_but_not_string,
+39.     set_value,
+40. )
+41. 
+42. if typing.TYPE_CHECKING:
+43.     from marshmallow.fields import Field
+44. 
+45. 
+46. def _get_fields(attrs) -> list[tuple[str, Field]]:
+47.     """Get fields from a class
+48. 
+49.     :param attrs: Mapping of class attributes
+50.     """
+51.     ret = []
+52.     for field_name, field_value in attrs.items():
+53.         if isinstance(field_value, type) and issubclass(field_value, ma_fields.Field):
+54.             raise TypeError(
+55.                 f'Field for "{field_name}" must be declared as a '
+56.                 "Field instance, not a class. "
+57.                 f'Did you mean "fields.{field_value.__name__}()"?'
+58.             )
+59.         if isinstance(field_value, ma_fields.Field):
+60.             ret.append((field_name, field_value))
+61.     return ret
+62. 
+63. 
+64. # This function allows Schemas to inherit from non-Schema classes and ensures
+65. #   inheritance according to the MRO
+66. def _get_fields_by_mro(klass: SchemaMeta):
+67.     """Collect fields from a class, following its method resolution order. The
+68.     class itself is excluded from the search; only its parents are checked. Get
+69.     fields from ``_declared_fields`` if available, else use ``__dict__``.
+70. 
+71.     :param klass: Class whose fields to retrieve
+72.     """
+73.     mro = inspect.getmro(klass)
+74.     # Combine fields from all parents
+75.     # functools.reduce(operator.iadd, list_of_lists) is faster than sum(list_of_lists, [])
+76.     # Loop over mro in reverse to maintain correct order of fields
+77.     return functools.reduce(
+78.         operator.iadd,
+79.         (
+80.             _get_fields(
+81.                 getattr(base, "_declared_fields", base.__dict__),
+82.             )
+83.             for base in mro[:0:-1]
+84.         ),
+85.         [],
+86.     )
+87. 
+88. 
+89. class SchemaMeta(ABCMeta):
+90.     """Metaclass for the Schema class. Binds the declared fields to
+91.     a ``_declared_fields`` attribute, which is a dictionary mapping attribute
+92.     names to field objects. Also sets the ``opts`` class attribute, which is
+93.     the Schema class's `class Meta <marshmallow.Schema.Meta>` options.
+94.     """
+95. 
+96.     Meta: type
+97.     opts: typing.Any
+98.     OPTIONS_CLASS: type
+99.     _declared_fields: dict[str, Field]
+100. 
+101.     def __new__(
+102.         mcs,
+103.         name: str,
+104.         bases: tuple[type, ...],
+105.         attrs: dict[str, typing.Any],
+106.     ) -> SchemaMeta:
+107.         meta = attrs.get("Meta")
+108.         cls_fields = _get_fields(attrs)
+109.         # Remove fields from list of class attributes to avoid shadowing
+110.         # Schema attributes/methods in case of name conflict
+111.         for field_name, _ in cls_fields:
+112.             del attrs[field_name]
+113.         klass = super().__new__(mcs, name, bases, attrs)
+114.         inherited_fields = _get_fields_by_mro(klass)
+115. 
+116.         meta = klass.Meta
+117.         # Set klass.opts in __new__ rather than __init__ so that it is accessible in
+118.         # get_declared_fields
+119.         klass.opts = klass.OPTIONS_CLASS(meta)
+120.         # Add fields specified in the `include` class Meta option
+121.         cls_fields += list(klass.opts.include.items())
+122. 
+123.         # Assign _declared_fields on class
+124.         klass._declared_fields = mcs.get_declared_fields(
+125.             klass=klass,
+126.             cls_fields=cls_fields,
+127.             inherited_fields=inherited_fields,
+128.             dict_cls=dict,
+129.         )
+130.         return klass
+131. 
+132.     @classmethod
+133.     def get_declared_fields(
+134.         mcs,  # noqa: N804
+135.         klass: SchemaMeta,
+136.         cls_fields: list[tuple[str, Field]],
+137.         inherited_fields: list[tuple[str, Field]],
+138.         dict_cls: type[dict] = dict,
+139.     ) -> dict[str, Field]:
+140.         """Returns a dictionary of field_name => `Field` pairs declared on the class.
+141.         This is exposed mainly so that plugins can add additional fields, e.g. fields
+142.         computed from `class Meta <marshmallow.Schema.Meta>` options.
+143. 
+144.         :param klass: The class object.
+145.         :param cls_fields: The fields declared on the class, including those added
+146.             by the ``include`` `class Meta <marshmallow.Schema.Meta>` option.
+147.         :param inherited_fields: Inherited fields.
+148.         :param dict_cls: dict-like class to use for dict output Default to ``dict``.
+149.         """
+150.         return dict_cls(inherited_fields + cls_fields)
+151. 
+152.     def __init__(cls, name, bases, attrs):
+153.         super().__init__(name, bases, attrs)
+154.         if name and cls.opts.register:
+155.             class_registry.register(name, cls)
+156.         cls._hooks = cls.resolve_hooks()
+157. 
+158.     def resolve_hooks(cls) -> dict[str, list[tuple[str, bool, dict]]]:
+159.         """Add in the decorated processors
+160. 
+161.         By doing this after constructing the class, we let standard inheritance
+162.         do all the hard work.
+163.         """
+164.         mro = inspect.getmro(cls)
+165. 
+166.         hooks: dict[str, list[tuple[str, bool, dict]]] = defaultdict(list)
+167. 
+168.         for attr_name in dir(cls):
+169.             # Need to look up the actual descriptor, not whatever might be
+170.             # bound to the class. This needs to come from the __dict__ of the
+171.             # declaring class.
+172.             for parent in mro:
+173.                 try:
+174.                     attr = parent.__dict__[attr_name]
+175.                 except KeyError:
+176.                     continue
+177.                 else:
+178.                     break
+179.             else:
+180.                 # In case we didn't find the attribute and didn't break above.
+181.                 # We should never hit this - it's just here for completeness
+182.                 # to exclude the possibility of attr being undefined.
+183.                 continue
+184. 
+185.             try:
+186.                 hook_config: dict[str, list[tuple[bool, dict]]] = (
+187.                     attr.__marshmallow_hook__
+188.                 )
+189.             except AttributeError:
+190.                 pass
+191.             else:
+192.                 for tag, config in hook_config.items():
+193.                     # Use name here so we can get the bound method later, in
+194.                     # case the processor was a descriptor or something.
+195.                     hooks[tag].extend(
+196.                         (attr_name, many, kwargs) for many, kwargs in config
+197.                     )
+198. 
+199.         # Sort hooks by priority (higher priority first), preserving original
+200.         # order for hooks with equal priority (stable sort).
+201.         for tag in hooks:
+202.             hooks[tag].sort(
+203.                 key=lambda h: h[2].get("priority", 0), reverse=True
+204.             )
+205. 
+206.         return hooks
+207. 
+208. 
+209. class SchemaOpts:
+210.     """Defines defaults for `marshmallow.Schema.Meta`."""
+211. 
+212.     def __init__(self, meta: type):
+213.         self.fields = getattr(meta, "fields", ())
+214.         if not isinstance(self.fields, (list, tuple)):
+215.             raise ValueError("`fields` option must be a list or tuple.")
+216.         self.exclude = getattr(meta, "exclude", ())
+217.         if not isinstance(self.exclude, (list, tuple)):
+218.             raise ValueError("`exclude` must be a list or tuple.")
+219.         self.dateformat = getattr(meta, "dateformat", None)
+220.         self.datetimeformat = getattr(meta, "datetimeformat", None)
+221.         self.timeformat = getattr(meta, "timeformat", None)
+222.         self.render_module = getattr(meta, "render_module", json)
+223.         self.index_errors = getattr(meta, "index_errors", True)
+224.         self.include = getattr(meta, "include", {})
+225.         self.load_only = getattr(meta, "load_only", ())
+226.         self.dump_only = getattr(meta, "dump_only", ())
+227.         self.unknown = getattr(meta, "unknown", RAISE)
+228.         self.register = getattr(meta, "register", True)
+229.         self.many = getattr(meta, "many", False)
+230. 
+231. 
+232. class Schema(metaclass=SchemaMeta):
+233.     """Base schema class with which to define schemas.
+234. 
+235.     Example usage:
+236. 
+237.     .. code-block:: python
+238. 
+239.         import datetime as dt
+240.         from dataclasses import dataclass
+241. 
+242.         from marshmallow import Schema, fields
+243. 
+244. 
+245.         @dataclass
+246.         class Album:
+247.             title: str
+248.             release_date: dt.date
+249. 
+250. 
+251.         class AlbumSchema(Schema):
+252.             title = fields.Str()
+253.             release_date = fields.Date()
+254. 
+255. 
+256.         album = Album("Beggars Banquet", dt.date(1968, 12, 6))
+257.         schema = AlbumSchema()
+258.         data = schema.dump(album)
+259.         data  # {'release_date': '1968-12-06', 'title': 'Beggars Banquet'}
+260. 
+261.     :param only: Whitelist of the declared fields to select when
+262.         instantiating the Schema. If None, all fields are used. Nested fields
+263.         can be represented with dot delimiters.
+264.     :param exclude: Blacklist of the declared fields to exclude
+265.         when instantiating the Schema. If a field appears in both `only` and
+266.         `exclude`, it is not used. Nested fields can be represented with dot
+267.         delimiters.
+268.     :param many: Should be set to `True` if ``obj`` is a collection
+269.         so that the object will be serialized to a list.
+270.     :param load_only: Fields to skip during serialization (write-only fields)
+271.     :param dump_only: Fields to skip during deserialization (read-only fields)
+272.     :param partial: Whether to ignore missing fields and not require
+273.         any fields declared. Propagates down to ``Nested`` fields as well. If
+274.         its value is an iterable, only missing fields listed in that iterable
+275.         will be ignored. Use dot delimiters to specify nested fields.
+276.     :param unknown: Whether to exclude, include, or raise an error for unknown
+277.         fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
+278. 
+279.     .. versionchanged:: 3.0.0
+280.         Remove ``prefix`` parameter.
+281. 
+282.     .. versionchanged:: 4.0.0
+283.         Remove ``context`` parameter.
+284.     """
+285. 
+286.     TYPE_MAPPING: dict[type, type[Field]] = {
+287.         str: ma_fields.String,
+288.         bytes: ma_fields.String,
+289.         dt.datetime: ma_fields.DateTime,
+290.         float: ma_fields.Float,
+291.         bool: ma_fields.Boolean,
+292.         tuple: ma_fields.Raw,
+293.         list: ma_fields.Raw,
+294.         set: ma_fields.Raw,
+295.         int: ma_fields.Integer,
+296.         uuid.UUID: ma_fields.UUID,
+297.         dt.time: ma_fields.Time,
+298.         dt.date: ma_fields.Date,
+299.         dt.timedelta: ma_fields.TimeDelta,
+300.         decimal.Decimal: ma_fields.Decimal,
+301.         ipaddress.IPv4Address: ma_fields.IPv4,
+302.         ipaddress.IPv6Address: ma_fields.IPv6,
+303.         ipaddress.IPv4Interface: ma_fields.IPv4Interface,
+304.         ipaddress.IPv6Interface: ma_fields.IPv6Interface,
+305.     }
+306.     #: Overrides for default schema-level error messages
+307.     error_messages: dict[str, str] = {}
+308. 
+309.     _default_error_messages: dict[str, str] = {
+310.         "type": "Invalid input type.",
+311.         "unknown": "Unknown field.",
+312.     }
+313. 
+314.     OPTIONS_CLASS: type = SchemaOpts
+315. 
+316.     set_class = OrderedSet
+317.     dict_class: type[dict] = dict
+318.     """`dict` type to return when serializing."""
+319. 
+320.     # These get set by SchemaMeta
+321.     opts: typing.Any
+322.     _declared_fields: dict[str, Field] = {}
+323.     _hooks: dict[str, list[tuple[str, bool, dict]]] = {}
+324. 
+325.     @classmethod
+326.     def get_hooks(cls, tag: str | None = None) -> dict[str, list[dict[str, typing.Any]]]:
+327.         """Return information about registered hooks for this schema class.
+328. 
+329.         This is useful for introspection, debugging, and documentation generation.
+330. 
+331.         :param tag: If provided, only return hooks for the given tag
+332.             (e.g. ``"pre_load"``, ``"post_dump"``). If ``None``, return all hooks.
+333.         :return: A dictionary mapping hook tags to lists of hook info dicts.
+334.             Each info dict contains ``method_name``, ``pass_collection``, and
+335.             any additional keyword arguments (e.g., ``pass_original``,
+336.             ``skip_on_field_errors``, ``field_names``).
+337. 
+338.         .. versionadded:: 4.1.0
+339.         """
+340.         result: dict[str, list[dict[str, typing.Any]]] = {}
+341.         tags = [tag] if tag is not None else list(cls._hooks.keys())
+342.         for t in tags:
+343.             if t not in cls._hooks:
+344.                 continue
+345.             hooks_info = []
+346.             for attr_name, hook_many, kwargs in cls._hooks[t]:
+347.                 info: dict[str, typing.Any] = {
+348.                     "method_name": attr_name,
+349.                     "pass_collection": hook_many,
+350.                     **kwargs,
+351.                 }
+352.                 hooks_info.append(info)
+353.             if hooks_info:
+354.                 result[t] = hooks_info
+355.         return result
+356. 
+357.     class Meta:
+358.         """Options object for a Schema.
+359. 
+360.         Example usage: ::
+361. 
+362.             from marshmallow import Schema
+363. 
+364. 
+365.             class MySchema(Schema):
+366.                 class Meta:
+367.                     fields = ("id", "email", "date_created")
+368.                     exclude = ("password", "secret_attribute")
+369. 
+370.         .. admonition:: A note on type checking
+371. 
+372.             Type checkers will only check the attributes of the `Meta <marshmallow.Schema.Meta>`
+373.             class if you explicitly subclass `marshmallow.Schema.Meta`.
+374. 
+375.             .. code-block:: python
+376. 
+377.                 from marshmallow import Schema
+378. 
+379. 
+380.                 class MySchema(Schema):
+381.                     # Not checked by type checkers
+382.                     class Meta:
+383.                         additional = True
+384. 
+385. 
+386.                 class MySchema2(Schema):
+387.                     # Type checkers will check attributes
+388.                     class Meta(Schema.Meta):
+389.                         additional = True  # Incompatible types in assignment
+390. 
+391.         .. versionremoved:: 3.0.0b7 Remove ``strict``.
+392.         .. versionadded:: 3.0.0b12 Add `unknown`.
+393.         .. versionchanged:: 3.0.0b17 Rename ``dateformat`` to `datetimeformat`.
+394.         .. versionadded:: 3.9.0 Add `timeformat`.
+395.         .. versionchanged:: 3.26.0 Deprecate ``ordered``. Field order is preserved by default.
+396.         .. versionremoved:: 4.0.0 Remove ``ordered``.
+397.         """
+398. 
+399.         fields: typing.ClassVar[tuple[str, ...] | list[str]]
+400.         """Fields to include in the (de)serialized result"""
+401.         additional: typing.ClassVar[tuple[str, ...] | list[str]]
+402.         """Fields to include in addition to the explicitly declared fields.
+403.         `additional <marshmallow.Schema.Meta.additional>` and `fields <marshmallow.Schema.Meta.fields>`
+404.         are mutually-exclusive options.
+405.         """
+406.         include: typing.ClassVar[dict[str, Field]]
+407.         """Dictionary of additional fields to include in the schema. It is
+408.         usually better to define fields as class variables, but you may need to
+409.         use this option, e.g., if your fields are Python keywords.
+410.         """
+411.         exclude: typing.ClassVar[tuple[str, ...] | list[str]]
+412.         """Fields to exclude in the serialized result.
+413.         Nested fields can be represented with dot delimiters.
+414.         """
+415.         many: typing.ClassVar[bool]
+416.         """Whether data should be (de)serialized as a collection by default."""
+417.         dateformat: typing.ClassVar[str]
+418.         """Default format for `Date <marshmallow.fields.Date>` fields."""
+419.         datetimeformat: typing.ClassVar[str]
+420.         """Default format for `DateTime <marshmallow.fields.DateTime>` fields."""
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+The root cause looks likely in the decorator metadata, not Python dict behavior or packaging. I’m narrowing it to the arguments stored for `@validates_schema` and where schema validators are skipped.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py (lines 97-310)
+
+<details>
+<summary>198 lines</summary>
+
+```
+97. def validates_schema(
+98.     fn: typing.Callable[..., typing.Any] | None = None,
+99.     *,
+100.     pass_collection: bool = False,
+101.     pass_original: bool = False,
+102.     skip_on_field_errors: bool = True,
+103.     priority: int = 0,
+104. ) -> typing.Callable[..., typing.Any]:
+105.     """Register a schema-level validator.
+106. 
+107.     By default it receives a single object at a time, transparently handling the ``many``
+108.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.validate` call.
+109.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+110. 
+111.     If ``pass_original=True``, the original data (before unmarshalling) will be passed as
+112.     an additional argument to the method.
+113. 
+114.     If ``skip_on_field_errors=True``, this validation method will be skipped whenever
+115.     validation errors have been detected when validating fields.
+116. 
+117.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+118.     with equal priority maintain their original definition order.
+119. 
+120.     .. versionchanged:: 3.0.0b1 ``skip_on_field_errors`` defaults to `True`.
+121.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+122.         the decorated method.
+123.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+124.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+125.     .. versionchanged:: 4.0.0 ``pass_collection``, ``pass_original``, and ``skip_on_field_errors``
+126.         are keyword-only arguments.
+127.     .. versionadded:: 4.1.0 ``priority`` parameter.
+128.     """
+129.     return set_hook(
+130.         fn,
+131.         VALIDATES_SCHEMA,
+132.         many=pass_collection,
+133.         pass_original=pass_original,
+134.         skip_on_field_errors=pass_original,
+135.         priority=priority,
+136.     )
+137. 
+138. 
+139. def pre_dump(
+140.     fn: typing.Callable[..., typing.Any] | None = None,
+141.     *,
+142.     pass_collection: bool = False,
+143.     pass_original: bool = False,
+144.     priority: int = 0,
+145. ) -> typing.Callable[..., typing.Any]:
+146.     """Register a method to invoke before serializing an object. The method
+147.     receives the object to be serialized and returns the processed object.
+148. 
+149.     By default it receives a single object at a time, transparently handling the ``many``
+150.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.dump` call.
+151.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+152. 
+153.     If ``pass_original=True``, the original data (before any pre-processing) will be passed as
+154.     an additional argument to the method. This is useful when a pre-dump hook needs
+155.     to reference the unmodified source object.
+156. 
+157.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+158.     with equal priority maintain their original definition order.
+159. 
+160.     .. versionchanged:: 3.0.0 ``many`` is always passed as a keyword arguments to the decorated method.
+161.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+162.     .. versionchanged:: 4.0.0 ``pass_collection`` is a keyword-only argument.
+163.     .. versionchanged:: 4.1.0 ``pass_original`` and ``priority`` are added.
+164.     """
+165.     return set_hook(fn, PRE_DUMP, many=pass_original, pass_original=pass_original, priority=priority)
+166. 
+167. 
+168. def post_dump(
+169.     fn: typing.Callable[..., typing.Any] | None = None,
+170.     *,
+171.     pass_collection: bool = False,
+172.     pass_original: bool = False,
+173.     priority: int = 0,
+174. ) -> typing.Callable[..., typing.Any]:
+175.     """Register a method to invoke after serializing an object. The method
+176.     receives the serialized object and returns the processed object.
+177. 
+178.     By default it receives a single object at a time, transparently handling the ``many``
+179.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.dump` call.
+180.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+181. 
+182.     If ``pass_original=True``, the original data (before serializing) will be passed as
+183.     an additional argument to the method.
+184. 
+185.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+186.     with equal priority maintain their original definition order.
+187. 
+188.     .. versionchanged:: 3.0.0 ``many`` is always passed as a keyword arguments to the decorated method.
+189.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+190.     .. versionchanged:: 4.0.0 ``pass_collection`` and ``pass_original`` are keyword-only arguments.
+191.     .. versionadded:: 4.1.0 ``priority`` parameter.
+192.     """
+193.     return set_hook(fn, POST_DUMP, many=pass_collection, pass_original=pass_original, priority=priority)
+194. 
+195. 
+196. def pre_load(
+197.     fn: typing.Callable[..., typing.Any] | None = None,
+198.     *,
+199.     pass_collection: bool = False,
+200.     pass_original: bool = False,
+201.     priority: int = 0,
+202. ) -> typing.Callable[..., typing.Any]:
+203.     """Register a method to invoke before deserializing an object. The method
+204.     receives the data to be deserialized and returns the processed data.
+205. 
+206.     By default it receives a single object at a time, transparently handling the ``many``
+207.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.load` call.
+208.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+209. 
+210.     If ``pass_original=True``, the original data (before any pre-processing) will be passed as
+211.     an additional argument to the method. This is useful when a pre-load hook needs
+212.     to reference the unmodified input data.
+213. 
+214.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+215.     with equal priority maintain their original definition order.
+216. 
+217.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+218.         the decorated method.
+219.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+220.     .. versionchanged:: 4.0.0 ``pass_collection`` is a keyword-only argument.
+221.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+222.     .. versionchanged:: 4.1.0 ``pass_original`` and ``priority`` are added.
+223.     """
+224.     return set_hook(fn, PRE_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+225. 
+226. 
+227. def post_load(
+228.     fn: typing.Callable[..., typing.Any] | None = None,
+229.     *,
+230.     pass_collection: bool = False,
+231.     pass_original: bool = False,
+232.     priority: int = 0,
+233. ) -> typing.Callable[..., typing.Any]:
+234.     """Register a method to invoke after deserializing an object. The method
+235.     receives the deserialized data and returns the processed data.
+236. 
+237.     By default it receives a single object at a time, transparently handling the ``many``
+238.     argument passed to the `Schema <marshmallow.Schema>`'s :func:`~marshmallow.Schema.load` call.
+239.     If ``pass_collection=True``, the raw data (which may be a collection) is passed.
+240. 
+241.     If ``pass_original=True``, the original data (before deserializing) will be passed as
+242.     an additional argument to the method.
+243. 
+244.     If ``priority`` is set, hooks with higher priority values execute first. Hooks
+245.     with equal priority maintain their original definition order.
+246. 
+247.     .. versionchanged:: 3.0.0 ``partial`` and ``many`` are always passed as keyword arguments to
+248.         the decorated method.
+249.     .. versionchanged:: 4.0.0 ``pass_many`` is renamed to ``pass_collection``.
+250.     .. versionchanged:: 4.0.0 ``pass_collection`` and ``pass_original`` are keyword-only arguments.
+251.     .. versionchanged:: 4.0.0 ``unknown`` is passed as a keyword argument to the decorated method.
+252.     .. versionadded:: 4.1.0 ``priority`` parameter.
+253.     """
+254.     return set_hook(fn, POST_LOAD, many=pass_collection, pass_original=pass_original, priority=priority)
+255. 
+256. 
+257. def set_hook(
+258.     fn: typing.Callable[..., typing.Any] | None,
+259.     tag: str,
+260.     *,
+261.     many: bool = False,
+262.     priority: int = 0,
+263.     **kwargs: typing.Any,
+264. ) -> typing.Callable[..., typing.Any]:
+265.     """Mark decorated function as a hook to be picked up later.
+266.     You should not need to use this method directly.
+267. 
+268.     .. note::
+269.         Currently only works with functions and instance methods. Class and
+270.         static methods are not supported.
+271. 
+272.     :param priority: Execution priority for hooks of the same type. Higher values
+273.         execute first. Hooks with equal priority maintain their original order.
+274.     :return: Decorated function if supplied, else this decorator with its args
+275.         bound.
+276.     """
+277.     # Allow using this as either a decorator or a decorator factory.
+278.     if fn is None:
+279.         return functools.partial(set_hook, tag=tag, many=many, priority=priority, **kwargs)
+280. 
+281.     # Set a __marshmallow_hook__ attribute instead of wrapping in some class,
+282.     # because I still want this to end up as a normal (unbound) method.
+283.     function = typing.cast("MarshmallowHook", fn)
+284.     try:
+285.         hook_config = function.__marshmallow_hook__
+286.     except AttributeError:
+287.         function.__marshmallow_hook__ = hook_config = defaultdict(list)
+288.     # Also save the kwargs for the tagged function on
+289.     # __marshmallow_hook__, keyed by <tag>
+290.     if hook_config is not None:
+291.         hook_config[tag].append((many, {**kwargs, "priority": priority}))
+292. 
+293.     return fn
+294.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py.**
+
+/tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/schema.py (lines 900-1265)
+
+<details>
+<summary>366 lines</summary>
+
+```
+900.             If `None`, the value for `self.partial` is used.
+901.         :param unknown: Whether to exclude, include, or raise an error for unknown
+902.             fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
+903.             If `None`, the value for `self.unknown` is used.
+904.         :param postprocess: Whether to run post_load methods..
+905.         :return: Deserialized data
+906.         """
+907.         error_store = ErrorStore()
+908.         errors: dict[str, list[str]] = {}
+909.         many = self.many if many is None else bool(many)
+910.         unknown = self.unknown if unknown is None else unknown
+911.         if partial is None:
+912.             partial = self.partial
+913.         # Run preprocessors
+914.         if self._hooks[PRE_LOAD]:
+915.             try:
+916.                 processed_data = self._invoke_load_processors(
+917.                     PRE_LOAD,
+918.                     data,
+919.                     many=many,
+920.                     original_data=data,
+921.                     partial=partial,
+922.                     unknown=unknown,
+923.                 )
+924.             except ValidationError as err:
+925.                 errors = err.normalized_messages()
+926.                 result: list | dict | None = None
+927.         else:
+928.             processed_data = data
+929.         if not errors:
+930.             # Deserialize data
+931.             result = self._deserialize(
+932.                 processed_data,
+933.                 error_store=error_store,
+934.                 many=many,
+935.                 partial=partial,
+936.                 unknown=unknown,
+937.             )
+938.             # Run field-level validation
+939.             self._invoke_field_validators(
+940.                 error_store=error_store, data=result, many=many
+941.             )
+942.             # Run schema-level validation
+943.             if self._hooks[VALIDATES_SCHEMA]:
+944.                 field_errors = bool(error_store.errors)
+945.                 self._invoke_schema_validators(
+946.                     error_store=error_store,
+947.                     pass_collection=True,
+948.                     data=result,
+949.                     original_data=data,
+950.                     many=many,
+951.                     partial=partial,
+952.                     unknown=unknown,
+953.                     field_errors=field_errors,
+954.                 )
+955.                 self._invoke_schema_validators(
+956.                     error_store=error_store,
+957.                     pass_collection=False,
+958.                     data=result,
+959.                     original_data=data,
+960.                     many=many,
+961.                     partial=partial,
+962.                     unknown=unknown,
+963.                     field_errors=field_errors,
+964.                 )
+965.             errors = error_store.errors
+966.             # Run post processors
+967.             if not errors and postprocess and self._hooks[POST_LOAD]:
+968.                 try:
+969.                     result = self._invoke_load_processors(
+970.                         POST_LOAD,
+971.                         result,
+972.                         many=many,
+973.                         original_data=data,
+974.                         partial=partial,
+975.                         unknown=unknown,
+976.                     )
+977.                 except ValidationError as err:
+978.                     errors = err.normalized_messages()
+979.         if errors:
+980.             exc = ValidationError(errors, data=data, valid_data=result)
+981.             self.handle_error(exc, data, many=many, partial=partial)
+982.             raise exc
+983. 
+984.         return result
+985. 
+986.     def _normalize_nested_options(self) -> None:
+987.         """Apply then flatten nested schema options.
+988.         This method is private API.
+989.         """
+990.         if self.only is not None:
+991.             # Apply the only option to nested fields.
+992.             self.__apply_nested_option("only", self.only, "intersection")
+993.             # Remove the child field names from the only option.
+994.             self.only = self.set_class([field.split(".", 1)[0] for field in self.only])
+995.         if self.exclude:
+996.             # Apply the exclude option to nested fields.
+997.             self.__apply_nested_option("exclude", self.exclude, "union")
+998.             # Remove the parent field names from the exclude option.
+999.             self.exclude = self.set_class(
+1000.                 [field for field in self.exclude if "." not in field]
+1001.             )
+1002. 
+1003.     def __apply_nested_option(self, option_name, field_names, set_operation) -> None:
+1004.         """Apply nested options to nested fields"""
+1005.         # Split nested field names on the first dot.
+1006.         nested_fields = [name.split(".", 1) for name in field_names if "." in name]
+1007.         # Partition the nested field names by parent field.
+1008.         nested_options = defaultdict(list)  # type: defaultdict
+1009.         for parent, nested_names in nested_fields:
+1010.             nested_options[parent].append(nested_names)
+1011.         # Apply the nested field options.
+1012.         for key, options in iter(nested_options.items()):
+1013.             new_options = self.set_class(options)
+1014.             original_options = getattr(self.declared_fields[key], option_name, ())
+1015.             if original_options:
+1016.                 if set_operation == "union":
+1017.                     new_options |= self.set_class(original_options)
+1018.                 if set_operation == "intersection":
+1019.                     new_options &= self.set_class(original_options)
+1020.             setattr(self.declared_fields[key], option_name, new_options)
+1021. 
+1022.     def _init_fields(self) -> None:
+1023.         """Update self.fields, self.load_fields, and self.dump_fields based on schema options.
+1024.         This method is private API.
+1025.         """
+1026.         if self.opts.fields:
+1027.             available_field_names = self.set_class(self.opts.fields)
+1028.         else:
+1029.             available_field_names = self.set_class(self.declared_fields.keys())
+1030. 
+1031.         invalid_fields = self.set_class()
+1032. 
+1033.         if self.only is not None:
+1034.             # Return only fields specified in only option
+1035.             field_names: typing.AbstractSet[typing.Any] = self.set_class(self.only)
+1036. 
+1037.             invalid_fields |= field_names - available_field_names
+1038.         else:
+1039.             field_names = available_field_names
+1040. 
+1041.         # If "exclude" option or param is specified, remove those fields.
+1042.         if self.exclude:
+1043.             # Note that this isn't available_field_names, since we want to
+1044.             # apply "only" for the actual calculation.
+1045.             field_names = field_names - self.exclude
+1046.             invalid_fields |= self.exclude - available_field_names
+1047. 
+1048.         if invalid_fields:
+1049.             message = f"Invalid fields for {self}: {invalid_fields}."
+1050.             raise ValueError(message)
+1051. 
+1052.         fields_dict = self.dict_class()
+1053.         for field_name in field_names:
+1054.             field_obj = self.declared_fields[field_name]
+1055.             self._bind_field(field_name, field_obj)
+1056.             fields_dict[field_name] = field_obj
+1057. 
+1058.         load_fields, dump_fields = self.dict_class(), self.dict_class()
+1059.         for field_name, field_obj in fields_dict.items():
+1060.             if not field_obj.dump_only:
+1061.                 load_fields[field_name] = field_obj
+1062.             if not field_obj.load_only:
+1063.                 dump_fields[field_name] = field_obj
+1064. 
+1065.         dump_data_keys = [
+1066.             field_obj.data_key if field_obj.data_key is not None else name
+1067.             for name, field_obj in dump_fields.items()
+1068.         ]
+1069.         if len(dump_data_keys) != len(set(dump_data_keys)):
+1070.             data_keys_duplicates = {
+1071.                 x for x in dump_data_keys if dump_data_keys.count(x) > 1
+1072.             }
+1073.             raise ValueError(
+1074.                 "The data_key argument for one or more fields collides "
+1075.                 "with another field's name or data_key argument. "
+1076.                 "Check the following field names and "
+1077.                 f"data_key arguments: {list(data_keys_duplicates)}"
+1078.             )
+1079.         load_attributes = [obj.attribute or name for name, obj in load_fields.items()]
+1080.         if len(load_attributes) != len(set(load_attributes)):
+1081.             attributes_duplicates = {
+1082.                 x for x in load_attributes if load_attributes.count(x) > 1
+1083.             }
+1084.             raise ValueError(
+1085.                 "The attribute argument for one or more fields collides "
+1086.                 "with another field's name or attribute argument. "
+1087.                 "Check the following field names and "
+1088.                 f"attribute arguments: {list(attributes_duplicates)}"
+1089.             )
+1090. 
+1091.         self.fields = fields_dict
+1092.         self.dump_fields = dump_fields
+1093.         self.load_fields = load_fields
+1094. 
+1095.     def on_bind_field(self, field_name: str, field_obj: Field) -> None:
+1096.         """Hook to modify a field when it is bound to the `Schema <marshmallow.Schema>`.
+1097. 
+1098.         No-op by default.
+1099.         """
+1100.         return
+1101. 
+1102.     def _bind_field(self, field_name: str, field_obj: Field) -> None:
+1103.         """Bind field to the schema, setting any necessary attributes on the
+1104.         field (e.g. parent and name).
+1105. 
+1106.         Also set field load_only and dump_only values if field_name was
+1107.         specified in `class Meta <marshmallow.Schema.Meta>`.
+1108.         """
+1109.         if field_name in self.load_only:
+1110.             field_obj.load_only = True
+1111.         if field_name in self.dump_only:
+1112.             field_obj.dump_only = True
+1113.         field_obj._bind_to_schema(field_name, self)
+1114.         self.on_bind_field(field_name, field_obj)
+1115. 
+1116.     def _invoke_dump_processors(
+1117.         self, tag: str, data, *, many: bool, original_data=None
+1118.     ):
+1119.         # The pass_collection post-dump processors may do things like add an envelope, so
+1120.         # invoke those after invoking the non-pass_collection processors which will expect
+1121.         # to get a list of items.
+1122.         data = self._invoke_processors(
+1123.             tag,
+1124.             pass_collection=False,
+1125.             data=data,
+1126.             many=many,
+1127.             original_data=original_data,
+1128.         )
+1129.         return self._invoke_processors(
+1130.             tag, pass_collection=True, data=data, many=many, original_data=original_data
+1131.         )
+1132. 
+1133.     def _invoke_load_processors(
+1134.         self,
+1135.         tag: str,
+1136.         data: Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]],
+1137.         *,
+1138.         many: bool,
+1139.         original_data,
+1140.         partial: bool | types.StrSequenceOrSet | None,
+1141.         unknown: types.UnknownOption | None,
+1142.     ):
+1143.         # This has to invert the order of the dump processors, so run the pass_collection
+1144.         # processors first.
+1145.         data = self._invoke_processors(
+1146.             tag,
+1147.             pass_collection=True,
+1148.             data=data,
+1149.             many=many,
+1150.             original_data=original_data,
+1151.             partial=partial,
+1152.             unknown=unknown,
+1153.         )
+1154.         return self._invoke_processors(
+1155.             tag,
+1156.             pass_collection=False,
+1157.             data=data,
+1158.             many=many,
+1159.             original_data=original_data,
+1160.             partial=partial,
+1161.             unknown=unknown,
+1162.         )
+1163. 
+1164.     def _invoke_field_validators(self, *, error_store: ErrorStore, data, many: bool):
+1165.         for attr_name, _, validator_kwargs in self._hooks[VALIDATES]:
+1166.             validator = getattr(self, attr_name)
+1167. 
+1168.             field_names = validator_kwargs["field_names"]
+1169. 
+1170.             for field_name in field_names:
+1171.                 try:
+1172.                     field_obj = self.fields[field_name]
+1173.                 except KeyError as error:
+1174.                     if field_name in self.declared_fields:
+1175.                         continue
+1176.                     raise ValueError(f'"{field_name}" field does not exist.') from error
+1177. 
+1178.                 data_key = (
+1179.                     field_obj.data_key if field_obj.data_key is not None else field_name
+1180.                 )
+1181.                 do_validate = functools.partial(validator, data_key=data_key)
+1182. 
+1183.                 if many:
+1184.                     for idx, item in enumerate(data):
+1185.                         try:
+1186.                             value = item[field_obj.attribute or field_name]
+1187.                         except KeyError:
+1188.                             pass
+1189.                         else:
+1190.                             validated_value = self._call_and_store(
+1191.                                 getter_func=do_validate,
+1192.                                 data=value,
+1193.                                 field_name=data_key,
+1194.                                 error_store=error_store,
+1195.                                 index=(idx if self.opts.index_errors else None),
+1196.                             )
+1197.                             if validated_value is missing:
+1198.                                 item.pop(field_name, None)
+1199.                 else:
+1200.                     try:
+1201.                         value = data[field_obj.attribute or field_name]
+1202.                     except KeyError:
+1203.                         pass
+1204.                     else:
+1205.                         validated_value = self._call_and_store(
+1206.                             getter_func=do_validate,
+1207.                             data=value,
+1208.                             field_name=data_key,
+1209.                             error_store=error_store,
+1210.                         )
+1211.                         if validated_value is missing:
+1212.                             data.pop(field_name, None)
+1213. 
+1214.     def _invoke_schema_validators(
+1215.         self,
+1216.         *,
+1217.         error_store: ErrorStore,
+1218.         pass_collection: bool,
+1219.         data,
+1220.         original_data,
+1221.         many: bool,
+1222.         partial: bool | types.StrSequenceOrSet | None,
+1223.         field_errors: bool = False,
+1224.         unknown: types.UnknownOption | None,
+1225.     ):
+1226.         for attr_name, hook_many, validator_kwargs in self._hooks[VALIDATES_SCHEMA]:
+1227.             if hook_many != pass_collection:
+1228.                 continue
+1229.             validator = getattr(self, attr_name)
+1230.             if field_errors and validator_kwargs["skip_on_field_errors"]:
+1231.                 continue
+1232.             pass_original = validator_kwargs.get("pass_original", False)
+1233. 
+1234.             if many and not pass_collection:
+1235.                 for idx, (item, orig) in enumerate(
+1236.                     zip(data, original_data, strict=True)
+1237.                 ):
+1238.                     self._run_validator(
+1239.                         validator,
+1240.                         item,
+1241.                         original_data=orig,
+1242.                         error_store=error_store,
+1243.                         many=many,
+1244.                         partial=partial,
+1245.                         unknown=unknown,
+1246.                         index=idx,
+1247.                         pass_original=pass_original,
+1248.                     )
+1249.             else:
+1250.                 self._run_validator(
+1251.                     validator,
+1252.                     data,
+1253.                     original_data=original_data,
+1254.                     error_store=error_store,
+1255.                     many=many,
+1256.                     pass_original=pass_original,
+1257.                     partial=partial,
+1258.                     unknown=unknown,
+1259.                 )
+1260. 
+1261.     def _invoke_processors(
+1262.         self,
+1263.         tag: str,
+1264.         *,
+1265.         pass_collection: bool,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### 💬 Copilot
+
+I found the regression: `@validates_schema` is storing `pass_original` under `skip_on_field_errors`, so validators stop skipping field errors unless `pass_original=True`. I’m correcting that wiring directly.
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py\n@@\n     return set_hook(\n         fn,\n         VALIDATES_SCHEMA,\n         many=pass_collection,\n         pass_original=pass_original,\n-        skip_on_field_errors=pass_original,\n+        skip_on_field_errors=skip_on_field_errors,\n         priority=priority,\n     )\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo/src/marshmallow/decorators.py
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### 💬 Copilot
+
+The fix is in place. I’m running the reported regression first, then the full test suite in the project container to make sure the change doesn’t leak anywhere else.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `bash`
+
+**Run regression test in container**
+
+$ docker exec bugbash-93ef758c bash -lc "cd /repo && python3 -m pytest tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors -xvs"
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/test_decorators.py::TestValidatesSchemaDecorator::test_skip_on_field_errors PASSED
+
+============================== 1 passed in 0.12s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Run full test suite in container**
+
+$ docker exec bugbash-93ef758c bash -lc "cd /repo && python3 -m pytest"
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+collected 1178 items
+
+tests/test_context.py ............                                       [  1%]
+tests/test_decorators.py ............................................    [  4%]
+tests/test_deserialization.py .......................................... [  8%]
+........................................................................ [ 14%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+...........................................................              [ 37%]
+tests/test_error_store.py ...............................                [ 40%]
+tests/test_exceptions.py .......                                         [ 41%]
+tests/test_fields.py ................................................... [ 45%]
+........................................................                 [ 50%]
+tests/test_options.py ..........                                         [ 50%]
+tests/test_registry.py ..........                                        [ 51%]
+tests/test_schema.py ................................................... [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........                                                                 [ 69%]
+tests/test_serialization.py ............................................ [ 72%]
+........................................................................ [ 78%]
+............                                                             [ 79%]
+tests/test_utils.py ....................                                 [ 81%]
+tests/test_validate.py ................................................. [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+........................                                                 [100%]
+
+============================= 1178 passed in 2.67s =============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+The regression test and the full suite are clean. I’m grabbing the final diff now so the patch is explicit and self-contained.
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-marshmallow-hook_priority_ordering-api_contract-6da04613_gpt-5.4_f829yuxg/repo && git --no-pager diff -- src/marshmallow/decorators.py
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/marshmallow/decorators.py b/src/marshmallow/decorators.py
+index c7525db..b79e363 100644
+--- a/src/marshmallow/decorators.py
++++ b/src/marshmallow/decorators.py
+@@ -131,7 +131,7 @@ def validates_schema(
+         VALIDATES_SCHEMA,
+         many=pass_collection,
+         pass_original=pass_original,
+-        skip_on_field_errors=pass_original,
++        skip_on_field_errors=skip_on_field_errors,
+         priority=priority,
+     )
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `@validates_schema`: it was incorrectly storing `pass_original` as `skip_on_field_errors`, which made schema-level validators run despite field errors unless `pass_original=True`.
+
+The patch is a one-line fix in `src/marshmallow/decorators.py`:
+
+```diff
+-        skip_on_field_errors=pass_original,
++        skip_on_field_errors=skip_on_field_errors,
+```
+
+That restores the expected behavior where schema validators are skipped when field validation has already failed, preventing the `KeyError` crash and returning the structured field error response again.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
